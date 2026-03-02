@@ -19,9 +19,19 @@ function readJsonFile(path) {
     if (!fs.existsSync(path)) {
         exitWithMessage("Cannot find input file");
     }
+
     const raw = fs.readFileSync(path, "utf-8");
+
     try {
-        return JSON.parse(raw);
+        if (raw.trim().startsWith("[")) {
+            return JSON.parse(raw);
+        }
+        return raw
+            .trim()
+            .split("\n")
+            .filter(line => line.trim() !== "")
+            .map(line => JSON.parse(line));
+
     } catch {
         exitWithMessage("Invalid JSON format");
     }
